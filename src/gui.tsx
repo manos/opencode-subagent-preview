@@ -75,7 +75,12 @@ const setup: Plugin.Setup<typeof definition> = (ctx) => {
       includeCompleted: ctx.stores.prefs.value.includeCompleted,
     })
 
+    let finishedSynced = 0
     for (const item of items) {
+      if (item.state !== "running") {
+        if (finishedSynced >= 6) continue
+        finishedSynced += 1
+      }
       if (item.depth < MAX_SYNC_DEPTH && !synced.has(item.id)) {
         synced.add(item.id)
         void data.session.sync(item.id, { children: true }).catch(() => {

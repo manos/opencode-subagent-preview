@@ -470,3 +470,29 @@ export function resolveInitialExpanded(items: readonly SubagentItem[], maxAuto =
   return expanded
 }
 
+export function partitionVisibleSubagents(
+  items: readonly SubagentItem[],
+  options: { readonly maxFinished: number; readonly showAll: boolean },
+): { readonly visible: SubagentItem[]; readonly hiddenCount: number } {
+  if (options.showAll) {
+    return { visible: [...items], hiddenCount: 0 }
+  }
+
+  const visible: SubagentItem[] = []
+  let finishedShown = 0
+  let hiddenCount = 0
+
+  for (const item of items) {
+    if (item.state === "running") {
+      visible.push(item)
+    } else if (finishedShown < options.maxFinished) {
+      visible.push(item)
+      finishedShown += 1
+    } else {
+      hiddenCount += 1
+    }
+  }
+
+  return { visible, hiddenCount }
+}
+

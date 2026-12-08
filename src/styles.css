@@ -39,12 +39,15 @@
 
 [data-subagent-preview][data-mode="popover"] {
   padding: 6px;
-  max-height: 420px;
+  max-height: 440px;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 [data-subagent-preview][data-mode="panel"] {
   padding: 10px 12px;
   height: 100%;
+  overflow: hidden;
   box-sizing: border-box;
 }
 
@@ -53,8 +56,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 2px 4px 4px;
+  padding: 2px 4px 6px;
   border-bottom: 1px solid var(--sap-border);
+  flex-shrink: 0;
 }
 
 [data-sap-heading] {
@@ -105,13 +109,21 @@
   color: var(--sap-text);
 }
 
+[data-sap-icon-btn]:focus:not(:focus-visible),
+[data-sap-row]:focus:not(:focus-visible),
+[data-sap-open-btn]:focus:not(:focus-visible),
+[data-sap-more-btn]:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
 [data-sap-list] {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   overflow-y: auto;
   min-height: 0;
-  flex: 1;
+  flex: 1 1 auto;
 }
 
 [data-sap-empty] {
@@ -122,10 +134,30 @@
 }
 
 [data-sap-card] {
+  flex-shrink: 0;
   border: 1px solid var(--sap-border);
   border-radius: 7px;
   background: var(--sap-surface);
   overflow: hidden;
+}
+
+[data-sap-more-btn] {
+  flex-shrink: 0;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px dashed var(--sap-border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--sap-text-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+[data-sap-more-btn]:hover {
+  background: var(--sap-surface-hover);
+  color: var(--sap-text);
 }
 
 [data-sap-card][data-state="running"] {

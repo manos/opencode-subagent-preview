@@ -5,6 +5,7 @@ import {
   collectSubagents,
   computeElapsedMs,
   formatDuration,
+  partitionVisibleSubagents,
   resolveInitialExpanded,
   type SubagentDataSource,
   type SubagentItem,
@@ -21,6 +22,7 @@ export interface SubagentListProps {
 type ServerData = MountedSession["server"]["data"]
 
 const MAX_SYNC_DEPTH = 3
+const DEFAULT_MAX_FINISHED = 6
 
 function makeDataSource(session: MountedSession): SubagentDataSource {
   const data = session.server.data
@@ -57,6 +59,7 @@ export function SubagentList(props: SubagentListProps) {
   const ctx = usePlugin<typeof definition>()
   const [now, setNow] = createSignal(Date.now())
   const [expanded, setExpanded] = createSignal<Record<string, boolean>>({})
+  const [showAllFinished, setShowAllFinished] = createSignal(false)
   const [activeKey, setActiveKey] = createSignal<string | undefined>(undefined)
   const [seededKey, setSeededKey] = createSignal<string | undefined>(undefined)
 
@@ -73,8 +76,18 @@ export function SubagentList(props: SubagentListProps) {
     }),
   )
 
+  const partitioned = createMemo(() =>
+    partitionVisibleSubagents(items(), {
+      maxFinished: DEFAULT_MAX_FINISHED,
+      showAll: showAllFinished(),
+    }),
+  )
+
+  const visibleItems = () => partitioned().visible
+  const hiddenCount = () => partitioned().hiddenCount
+
   const itemIds = createMemo<string[]>(
-    () => items().map((item) => item.id),
+    () => visibleItems().map((item) => item.id),
     [],
     {
       equals: (prev, next) =>
@@ -117,6 +130,7 @@ export function SubagentList(props: SubagentListProps) {
     if (activeKey() !== session.key) {
       setActiveKey(session.key)
       setSeededKey(undefined)
+      setShowAllFinished(false)
       setExpanded({})
     }
   })
@@ -125,7 +139,7 @@ export function SubagentList(props: SubagentListProps) {
   createEffect(() => {
     const key = props.session.key
     if (seededKey() === key) return
-    const list = items()
+    const list = visibleItems()
     if (list.length === 0) return
 
     const initial = resolveInitialExpanded(list)
@@ -137,14 +151,14 @@ export function SubagentList(props: SubagentListProps) {
     setSeededKey(key)
   })
 
-  // Sync messages and nested children for discovered descendants within the current data controller.
+  // Sync messages and nested children for currently visible subagents (avoids flooding 50+ historical sessions).
   createEffect(() => {
     const session = props.session
     const data = session.server.data
     const syncedChildren = getScopedSet(syncedChildrenByData, data)
     const syncedMessages = getScopedSet(syncedMessagesByData, data)
 
-    for (const item of items()) {
+    for (const item of visibleItems()) {
       if (!syncedMessages.has(item.id)) {
         syncedMessages.add(item.id)
         void data.session.message.sync(item.id).catch(() => {
@@ -360,6 +374,24 @@ export function SubagentList(props: SubagentListProps) {
               )
             }}
           </For>
+          <Show when={hiddenCount() > 0}>
+            <button
+              type="button"
+              data-sap-more-btn=""
+              onClick={() => setShowAllFinished(true)}
+            >
+              Show {hiddenCount()} older finished
+            </button>
+          </Show>
+          <Show when={showAllFinished() && items().length > DEFAULT_MAX_FINISHED}>
+            <button
+              type="button"
+              data-sap-more-btn=""
+              onClick={() => setShowAllFinished(false)}
+            >
+              Show recent only
+            </button>
+          </Show>
         </Show>
       </div>
     </div>

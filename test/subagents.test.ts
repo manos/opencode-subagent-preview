@@ -8,6 +8,7 @@ import {
   extractSubagentPreview,
   formatDuration,
   formatToolSummary,
+  partitionVisibleSubagents,
   resolveInitialExpanded,
   type SubagentDataSource,
 } from "../src/subagents"
@@ -256,6 +257,44 @@ describe("resolveInitialExpanded", () => {
     expect([...doneSet]).toEqual(["d1"])
 
     expect([...resolveInitialExpanded([])]).toEqual([])
+  })
+})
+
+describe("partitionVisibleSubagents", () => {
+  const item = (id: string, state: "running" | "done" | "failed" | "interrupted") => ({
+    id,
+    title: id,
+    state,
+    depth: 0,
+    createdAt: 1_000,
+    updatedAt: 2_000,
+    startedAt: 1_000,
+    finishedAt: state === "running" ? undefined : 2_000,
+    preview: {
+      currentActivity: "",
+      recentTools: [],
+      toolCount: 0,
+    },
+  })
+
+  test("always keeps all running items and caps finished items until expanded", () => {
+    const all = [
+      item("r1", "running"),
+      item("r2", "running"),
+      item("r3", "running"),
+      item("d1", "done"),
+      item("d2", "done"),
+      item("d3", "done"),
+      item("d4", "failed"),
+    ]
+
+    const capped = partitionVisibleSubagents(all, { maxFinished: 2, showAll: false })
+    expect(capped.visible.map((i) => i.id)).toEqual(["r1", "r2", "r3", "d1", "d2"])
+    expect(capped.hiddenCount).toBe(2)
+
+    const full = partitionVisibleSubagents(all, { maxFinished: 2, showAll: true })
+    expect(full.visible.map((i) => i.id)).toEqual(["r1", "r2", "r3", "d1", "d2", "d3", "d4"])
+    expect(full.hiddenCount).toBe(0)
   })
 })
 
