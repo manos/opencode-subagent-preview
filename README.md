@@ -1,3 +1,5 @@
+> **Moved:** This plugin now lives in [manos/opencode-plugins](https://github.com/manos/opencode-plugins/tree/main/packages/subagent-preview). This repository is archived.
+
 # opencode-subagent-preview
 
 OpenCode Desktop V2 plugin that adds a collapsible live preview of parallel subagents above the composer (`ComposerPill`) and in a dockable side/bottom panel.
