@@ -4,10 +4,27 @@ OpenCode Desktop V2 plugin that adds a collapsible live preview of parallel suba
 
 ## What it does
 
-- **Composer pill above the prompt:** Appears when a session has 2 or more subagents (configurable to show for 1 too). Shows running/total counts with a pulsing indicator while active, or done/failed summary once finished.
-- **Collapsible preview popover:** Click the pill to see every child and nested subagent with live status, elapsed timer, recent tool calls, and the latest output tail. Active subagents auto-expand (up to 2) and click-to-open jumps straight into any subagent's tab.
+- **Composer pill above the prompt:** Appears when a session has 2 or more subagents (configurable to show for 1 too). Shows running/total counts with a pulsing indicator while active, or a done/stopped/failed summary once finished.
+- **Collapsible preview popover:** Click the pill to inspect every active subagent plus the 6 most recent finished ones (with a toggle for older history), including live status, elapsed timer, last 4 tool calls, latest output tail, Expand/Collapse all, and one-click jump to any subagent's tab. Up to 2 active subagents auto-expand on open.
 - **Dockable side/bottom panel:** Click the pin icon in the popover (or run `/subagents`) to keep the live collapsible list open beside or below the timeline while you work.
 - **Settings:** Configure under **Settings > General > Subagent preview** (enable/disable, keep finished subagents, show for single subagent).
+
+## Install
+
+```bash
+opencode plugin add opencode-subagent-preview@latest
+```
+
+Or add it to `~/.config/opencode/opencode.json`:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    "opencode-subagent-preview@latest"
+  ]
+}
+```
 
 ## Development
 
@@ -18,14 +35,6 @@ bun test
 bun run build
 ```
 
-## Local install
+## License
 
-Add the local directory to `~/.config/opencode/opencode.json`:
-
-```jsonc
-{
-  "plugins": [
-    "/Users/charlie/code/opencode-subagent-preview"
-  ]
-}
-```
+MIT

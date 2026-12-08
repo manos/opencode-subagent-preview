@@ -12,15 +12,27 @@
     "composer-pill",
     "preview"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/manos/opencode-subagent-preview.git"
+  },
+  "bugs": {
+    "url": "https://github.com/manos/opencode-subagent-preview/issues"
+  },
+  "homepage": "https://github.com/manos/opencode-subagent-preview#readme",
   "type": "module",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     "./gui-experimental": "./dist/gui-experimental.cjs"
   },
   "files": [
     "src",
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "vite build",
